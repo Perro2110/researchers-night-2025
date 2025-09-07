@@ -130,7 +130,7 @@
             gap: 20px;
         }
 
-        .start-btn, .help-btn {
+        .start-btn, .help-btn, .magnify-btn {
             background: linear-gradient(135deg, #8b1538 0%, #5d1a28 100%);
             color: white;
             border: none;
@@ -142,7 +142,7 @@
             box-shadow: 0 4px 15px rgba(139, 21, 56, 0.4);
         }
 
-        .help-btn {
+        .help-btn, .magnify-btn {
             width: 50px;
             height: 50px;
             padding: 0;
@@ -154,16 +154,16 @@
             justify-content: center;
         }
 
-        .start-btn:hover, .help-btn:hover {
+        .start-btn:hover, .help-btn:hover, .magnify-btn:hover {
             transform: translateY(-2px);
             box-shadow: 0 6px 20px rgba(139, 21, 56, 0.6);
         }
 
-        .start-btn:active, .help-btn:active {
+        .start-btn:active, .help-btn:active, .magnify-btn:active {
             transform: translateY(0);
         }
 
-        .start-btn:disabled, .help-btn:disabled {
+        .start-btn:disabled, .help-btn:disabled, .magnify-btn:disabled {
             opacity: 0.6;
             cursor: not-allowed;
             transform: none;
@@ -260,6 +260,13 @@
             margin-top: 20px;
         }
 
+        .buttons-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
         .toggle-btn {
             background: linear-gradient(135deg, #8b1538 0%, #5d1a28 100%);
             color: white;
@@ -300,14 +307,44 @@
             max-height: 200px;
         }
 
+        .model-area {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s ease-in-out;
+            transform-style: preserve-3d;
+        }
+
+        .model-area.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .trees-container, .chicken-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            padding: 10px;
+        }
+
         .trees-container {
             display: grid;
             grid-template-columns: repeat(5, 1fr);
             grid-template-rows: repeat(2, 1fr);
             gap: 15px;
-            width: 100%;
-            height: 100%;
-            padding: 10px;
+        }
+
+        .chicken-container {
+            transform: rotateY(180deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            font-weight: bold;
+            color: #8b1538;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            background: linear-gradient(135deg, rgba(139, 21, 56, 0.1) 0%, rgba(93, 26, 40, 0.05) 100%);
+            border-radius: 12px;
         }
 
         .tree {
@@ -339,6 +376,16 @@
             filter: drop-shadow(0 0 8px rgba(214, 51, 132, 0.8));
         }
 
+        .tree-node.birds-theme {
+            fill: #1a5d28;
+            stroke: #113d18;
+        }
+
+        .tree-node.birds-theme.highlighted {
+            fill: #33d684;
+            stroke: #2bb05b;
+        }
+
         .tree-branch {
             stroke: #5d1a28;
             stroke-width: 2;
@@ -350,6 +397,16 @@
             stroke: #d63384;
             stroke-width: 3;
             filter: drop-shadow(0 0 4px rgba(214, 51, 132, 0.6));
+        }
+
+        .tree-branch.birds-theme {
+            stroke: #1a5d28;
+        }
+
+        .tree-branch.birds-theme.highlighted {
+            stroke: #33d684;
+            stroke-width: 3;
+            filter: drop-shadow(0 0 4px rgba(51, 214, 132, 0.6));
         }
 
         @media (max-width: 768px) {
@@ -374,6 +431,11 @@
             .trees-container {
                 grid-template-columns: repeat(3, 1fr);
                 grid-template-rows: repeat(4, 1fr);
+            }
+
+            .buttons-row {
+                flex-direction: column;
+                gap: 15px;
             }
         }
 
@@ -558,7 +620,7 @@
                 <div class="nav-item sub-item">Audio Sano 5</div>
                 <div class="nav-item sub-item">Audio Sano 6</div>
             </div>
-            
+
             <div class="nav-category" onclick="toggleCategory('uccellini')">
                 <span>🐦 Uccellini</span>
                 <span class="arrow" id="arrow-uccellini">▼</span>
@@ -574,9 +636,12 @@
         </div>
 
         <div class="main-content">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div class="buttons-row">
                 <button class="start-btn" id="startBtn" onclick="startAnalysis()">Avvia Audio</button>
-                <button class="help-btn" id="helpBtn" onclick="toggleModal()">?</button>
+                <div style="display: flex; gap: 10px;">
+                    <button class="help-btn" id="helpBtn" onclick="toggleModal()">?</button>
+                    <button class="magnify-btn" id="magnifyBtn" onclick="toggleModelFlip()">🔍</button>
+                </div>
             </div>
 
             <div class="content-row">
@@ -587,7 +652,10 @@
 
                 <div class="content-box">
                     <span style="position: absolute; top: 10px; left: 15px; font-size: 14px; z-index: 5;">Area Modello</span>
-                    <div class="trees-container" id="treesContainer"></div>
+                    <div class="model-area" id="modelArea">
+                        <div class="trees-container" id="treesContainer"></div>
+                        <div class="chicken-container">🐔 POLLO</div>
+                    </div>
                 </div>
             </div>
 
@@ -656,6 +724,13 @@
         const ANALYSIS_DURATION = 8000;
         let trees = [];
         let illuminationIntervals = [];
+        let currentForestType = 'malati-sani'; // Iniziale: malati/sani
+
+        // Cache per mantenere le stesse foreste
+        let forestCache = {
+            'malati-sani': null,
+            'uccellini': null
+        };
 
         function generateTreeStructure() {
             const structures = [
@@ -732,16 +807,31 @@
             return structures[Math.floor(Math.random() * structures.length)];
         }
 
-        function createTrees() {
+        function createTrees(forestType = 'malati-sani') {
             const container = document.getElementById('treesContainer');
+            container.innerHTML = ''; // Pulisce il container
+
+            // Se abbiamo già una foresta cached per questo tipo, usala
+            if (forestCache[forestType]) {
+                trees = forestCache[forestType];
+            } else {
+                // Crea una nuova foresta e salvala nella cache
+                trees = [];
+                for (let i = 0; i < 10; i++) {
+                    trees[i] = generateTreeStructure();
+                }
+                // Salva una copia PROFONDA nella cache usando JSON
+                forestCache[forestType] = JSON.parse(JSON.stringify(trees));
+            }
+
+            const isBirdsTheme = forestType === 'uccellini';
 
             for (let i = 0; i < 10; i++) {
                 const treeDiv = document.createElement('div');
                 treeDiv.className = 'tree';
                 treeDiv.id = `tree-${i}`;
 
-                const treeStructure = generateTreeStructure();
-                trees[i] = treeStructure;
+                const treeStructure = trees[i];
 
                 const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
                 svg.classList.add('tree-svg');
@@ -755,6 +845,9 @@
 
                     const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
                     line.classList.add('tree-branch');
+                    if (isBirdsTheme) {
+                        line.classList.add('birds-theme');
+                    }
                     line.setAttribute('x1', fromNode.x);
                     line.setAttribute('y1', fromNode.y);
                     line.setAttribute('x2', toNode.x);
@@ -769,6 +862,9 @@
                 treeStructure.nodes.forEach(node => {
                     const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
                     circle.classList.add('tree-node');
+                    if (isBirdsTheme) {
+                        circle.classList.add('birds-theme');
+                    }
                     circle.setAttribute('cx', node.x);
                     circle.setAttribute('cy', node.y);
                     circle.setAttribute('r', '4');
@@ -919,33 +1015,77 @@
             modal.style.display = modal.style.display === 'block' ? 'none' : 'block';
         }
 
+        function toggleModelFlip() {
+            const modelArea = document.getElementById('modelArea');
+            modelArea.classList.toggle('flipped');
+
+            // Aggiorna il contenuto in base alla modalità corrente
+            const chickenContainer = document.querySelector('.chicken-container');
+            if (currentForestType === 'uccellini') {
+                chickenContainer.textContent = '🐓 GALLO';
+            } else {
+                chickenContainer.textContent = '🐔 POLLO';
+            }
+        }
+
+        function switchForest(forestType) {
+            if (currentForestType !== forestType) {
+                currentForestType = forestType;
+
+                // Aggiungi un piccolo effetto di transizione
+                const container = document.getElementById('treesContainer');
+                container.style.opacity = '0.3';
+                container.style.transform = 'scale(0.9)';
+
+                setTimeout(() => {
+                    createTrees(forestType);
+                    container.style.opacity = '1';
+                    container.style.transform = 'scale(1)';
+
+                    // Aggiorna anche il contenuto del pollo/gallo se la vista è flippata
+                    const modelArea = document.getElementById('modelArea');
+                    if (modelArea.classList.contains('flipped')) {
+                        const chickenContainer = document.querySelector('.chicken-container');
+                        if (forestType === 'uccellini') {
+                            chickenContainer.textContent = '🐓 GALLO';
+                        } else {
+                            chickenContainer.textContent = '🐔 POLLO';
+                        }
+                    }
+                }, 300);
+            }
+        }
+
         function toggleCategory(categoryId) {
             const submenu = document.getElementById(`submenu-${categoryId}`);
             const arrow = document.getElementById(`arrow-${categoryId}`);
             const category = document.querySelector(`[onclick="toggleCategory('${categoryId}')"]`);
-            
+
+            // Cambia la foresta quando si clicca su una categoria
+            switchForest(categoryId);
+
             // Toggle del submenu
             submenu.classList.toggle('open');
             arrow.classList.toggle('rotated');
             category.classList.toggle('active');
-            
+
             // Chiudi gli altri submenu
             const allSubmenus = document.querySelectorAll('.nav-submenu');
             const allArrows = document.querySelectorAll('.arrow');
             const allCategories = document.querySelectorAll('.nav-category');
-            
+
             allSubmenus.forEach(menu => {
                 if (menu.id !== `submenu-${categoryId}`) {
                     menu.classList.remove('open');
                 }
             });
-            
+
             allArrows.forEach(arr => {
                 if (arr.id !== `arrow-${categoryId}`) {
                     arr.classList.remove('rotated');
                 }
             });
-            
+
             allCategories.forEach(cat => {
                 if (cat !== category) {
                     cat.classList.remove('active');
@@ -958,10 +1098,10 @@
             document.querySelectorAll('.sub-item').forEach(item => {
                 item.classList.remove('selected');
             });
-            
+
             // Seleziona il nuovo audio
             audioElement.classList.add('selected');
-            
+
             // Aggiorna il testo dell'area audio
             const audioArea = document.querySelector('.content-box span');
             audioArea.textContent = `🎵 ${audioElement.textContent}`;
@@ -986,7 +1126,7 @@
         });
 
         window.addEventListener('load', function () {
-            createTrees();
+            createTrees(currentForestType);
 
             const contentBoxes = document.querySelectorAll('.content-box');
             contentBoxes.forEach((box, index) => {
@@ -997,7 +1137,7 @@
                     box.style.opacity = '1';
                 }, index * 200 + 300);
             });
-            
+
             // Aggiungi event listener per gli audio
             document.querySelectorAll('.sub-item').forEach(item => {
                 item.addEventListener('click', function() {
