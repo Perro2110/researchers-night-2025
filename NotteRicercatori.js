@@ -3,7 +3,8 @@
         let illuminationIntervals = [];
         let currentForestType = 'malati-sani';
         let selectedAudioType = null;
-        let currentAudio = null; // Per tenere traccia dell'audio in riproduzione
+        let currentAudio = null;
+        let coloringInterval = null;
 
         // Cache per mantenere le stesse foreste
         let forestCache = {
@@ -261,6 +262,37 @@
             }, ANALYSIS_DURATION);
         }
 
+        // Funzione per colorare progressivamente l'immagine dello spettrogramma
+        function startSpectrogramColoring() {
+            const mask = document.querySelector('.spectrogram-mask');
+            if (!mask) return;
+
+            // Reset della maschera
+            mask.style.background = 'linear-gradient(to right, transparent 0%, rgba(33, 38, 45, 0.95) 0%)';
+            
+            // Pulisce l'intervallo precedente se esiste
+            if (coloringInterval) {
+                clearInterval(coloringInterval);
+            }
+
+            let progress = 0;
+            const totalSteps = 100;
+            const stepDuration = ANALYSIS_DURATION / totalSteps;
+
+            coloringInterval = setInterval(() => {
+                progress++;
+                const percentage = (progress / totalSteps) * 100;
+                
+                // Aggiorna il gradiente per rivelare progressivamente l'immagine colorata
+                mask.style.background = `linear-gradient(to right, transparent ${percentage}%, rgba(33, 38, 45, 0.95) ${percentage}%)`;
+
+                if (progress >= totalSteps) {
+                    clearInterval(coloringInterval);
+                    coloringInterval = null;
+                }
+            }, stepDuration);
+        }
+
         function playSelectedAudio() {
             if (!selectedAudioType) {
                 alert('Seleziona prima un audio dalla sidebar!');
@@ -323,6 +355,7 @@
 
             // Avvia le illuminazioni casuali degli alberi
             startRandomIlluminations();
+            startSpectrogramColoring(); // Avvia la colorazione progressiva
 
             setTimeout(() => {
                 btn.disabled = false;
@@ -340,8 +373,11 @@
 
             // Crea il contenuto HTML per l'area di visualizzazione
             displayArea.innerHTML = `
-                <img src="${imagePath}" alt="${audioName}" class="audio-image" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
-                <div class="no-selection" style="display: none;">Immagine non disponibile</div>
+                <div class="spectrogram-container">
+                    <img src="${imagePath}" alt="${audioName}" class="audio-image" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                    <div class="spectrogram-mask"></div>
+                    <div class="no-selection" style="display: none;">Immagine non disponibile</div>
+                </div>
                 <div class="audio-info">🎵 ${audioName}</div>
                 <div class="scanner-line" id="scannerLine"></div>
             `;
