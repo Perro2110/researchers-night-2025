@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web App con Sidebar</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            height: 100vh;
+            background-color: #f8f5f4;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: linear-gradient(135deg, #8b1538 0%, #5d1a28 100%);
+            color: white;
+            padding: 20px;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar h2 {
+            margin-bottom: 30px;
+            font-size: 24px;
+            text-align: center;
+        }
+
+        .nav-item {
+            padding: 12px 16px;
+            margin: 5px 0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(255,255,255,0.15);
+        }
+
+        .nav-item:hover {
+            background: rgba(255,255,255,0.25);
+            transform: translateX(5px);
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .start-btn, .help-btn {
+            background: linear-gradient(135deg, #8b1538 0%, #5d1a28 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 16px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(139, 21, 56, 0.4);
+        }
+
+        .help-btn {
+            width: 50px;
+            height: 50px;
+            padding: 0;
+            border-radius: 50%;
+            font-size: 20px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .start-btn:hover, .help-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(139, 21, 56, 0.6);
+        }
+
+        .start-btn:active, .help-btn:active {
+            transform: translateY(0);
+        }
+
+        .start-btn:disabled, .help-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .content-row {
+            display: flex;
+            gap: 20px;
+            flex: 1;
+        }
+
+        .content-box {
+            flex: 1;
+            background: #e8d5d0;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border: 2px dashed #b8998f;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #5d1a28;
+            font-size: 18px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .content-box:hover {
+            background: #dcc7c0;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        .content-box::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,245,243,0.3), transparent);
+            transform: rotate(45deg);
+            transition: all 0.6s;
+            opacity: 0;
+        }
+
+        .content-box:hover::before {
+            opacity: 1;
+            animation: shimmer 1.5s ease-in-out;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        .scanner-line {
+            position: absolute;
+            top: 0;
+            left: -2px;
+            width: 2px;
+            height: 100%;
+            background: linear-gradient(135deg, #8b1538 0%, #5d1a28 100%);
+            box-shadow: 0 0 10px rgba(139, 21, 56, 0.8), 0 0 20px rgba(139, 21, 56, 0.6);
+            opacity: 0;
+            z-index: 10;
+        }
+
+        .scanner-line.active {
+            opacity: 1;
+            animation: scanner 8s linear;
+        }
+
+        @keyframes scanner {
+            0% {
+                left: -2px;
+                opacity: 0;
+            }
+            5% {
+                opacity: 1;
+            }
+            95% {
+                opacity: 1;
+            }
+            100% {
+                left: 100%;
+                opacity: 0;
+            }
+        }
+
+        .button-container {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .toggle-btn {
+            background: linear-gradient(135deg, #8b1538 0%, #5d1a28 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 16px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(139, 21, 56, 0.4);
+        }
+
+        .toggle-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(139, 21, 56, 0.6);
+        }
+
+        .toggle-btn:active {
+            transform: translateY(0);
+        }
+
+        .hidden-text {
+            background: rgba(139, 21, 56, 0.1);
+            border-left: 4px solid #8b1538;
+            padding: 15px 20px;
+            margin-top: 20px;
+            border-radius: 5px;
+            font-size: 18px;
+            color: #5d1a28;
+            opacity: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+
+        .hidden-text.show {
+            opacity: 1;
+            max-height: 200px;
+        }
+
+        .trees-container {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            grid-template-rows: repeat(2, 1fr);
+            gap: 15px;
+            width: 100%;
+            height: 100%;
+            padding: 10px;
+        }
+
+        .tree {
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 8px;
+            padding: 10px;
+        }
+
+        .tree-svg {
+            width: 100%;
+            height: 100%;
+            min-height: 80px;
+        }
+
+        .tree-node {
+            fill: #5d1a28;
+            stroke: #3d1118;
+            stroke-width: 2;
+            transition: all 0.3s ease;
+            r: 4;
+        }
+
+        .tree-node.highlighted {
+            fill: #d63384;
+            stroke: #b02a5b;
+            r: 6;
+            filter: drop-shadow(0 0 8px rgba(214, 51, 132, 0.8));
+        }
+
+        .tree-branch {
+            stroke: #5d1a28;
+            stroke-width: 2;
+            fill: none;
+            transition: all 0.3s ease;
+        }
+
+        .tree-branch.highlighted {
+            stroke: #d63384;
+            stroke-width: 3;
+            filter: drop-shadow(0 0 4px rgba(214, 51, 132, 0.6));
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                height: auto;
+                padding: 15px;
+            }
+
+            .content-row {
+                flex-direction: column;
+            }
+
+            .main-content {
+                padding: 20px;
+            }
+
+            .trees-container {
+                grid-template-columns: repeat(3, 1fr);
+                grid-template-rows: repeat(4, 1fr);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.2);
+                opacity: 0.8;
+            }
+        }
+
+        .tree-node.pulsing {
+            animation: pulse 0.6s ease-in-out;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 5% auto;
+            padding: 30px;
+            border: none;
+            border-radius: 15px;
+            width: 80%;
+            max-width: 600px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+            animation: modalSlideIn 0.3s ease-out;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            position: absolute;
+            top: 15px;
+            right: 25px;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .close:hover,
+        .close:focus {
+            color: #8b1538;
+        }
+
+        .modal h2 {
+            color: #8b1538;
+            margin-bottom: 20px;
+            font-size: 24px;
+            text-align: center;
+        }
+
+        .flow-diagram {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 20px 0;
+            background: linear-gradient(135deg, #f8f5f4 0%, #e8d5d0 100%);
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid #b8998f;
+        }
+
+        .flow-item {
+            flex: 1;
+            text-align: center;
+            color: #5d1a28;
+            font-weight: bold;
+        }
+
+        .flow-arrow {
+            color: #8b1538;
+            font-size: 24px;
+            margin: 0 10px;
+        }
+
+        .dataset-viz {
+            width: 60px;
+            height: 40px;
+            background: linear-gradient(135deg, #8b1538 0%, #5d1a28 100%);
+            border-radius: 8px;
+            margin: 10px auto;
+            position: relative;
+        }
+
+        .dataset-viz::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 40px;
+            height: 2px;
+            background: white;
+            box-shadow: 0 -6px 0 white, 0 6px 0 white;
+        }
+
+        .algorithm-viz {
+            width: 50px;
+            height: 50px;
+            background: #8b1538;
+            margin: 10px auto;
+            position: relative;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .tree-viz {
+            width: 60px;
+            height: 40px;
+            margin: 10px auto;
+            position: relative;
+        }
+
+        .tree-viz svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .tree-viz circle {
+            fill: #8b1538;
+            r: 3;
+        }
+
+        .tree-viz line {
+            stroke: #8b1538;
+            stroke-width: 2;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <h2>Menu</h2>
+            <div class="nav-item">Audio 1</div>
+            <div class="nav-item">Audio 2</div>
+            <div class="nav-item">Audio 3</div>
+            <div class="nav-item">Audio 4</div>
+            <div class="nav-item">Audio 5</div>
+        </div>
+
+        <div class="main-content">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <button class="start-btn" id="startBtn" onclick="startAnalysis()">Avvia Audio</button>
+                <button class="help-btn" id="helpBtn" onclick="toggleModal()">?</button>
+            </div>
+
+            <div class="content-row">
+                <div class="content-box">
+                    <span>Area Audio</span>
+                    <div class="scanner-line" id="scannerLine"></div>
+                </div>
+
+                <div class="content-box">
+                    <span style="position: absolute; top: 10px; left: 15px; font-size: 14px; z-index: 5;">Area Modello</span>
+                    <div class="trees-container" id="treesContainer"></div>
+                </div>
+            </div>
+
+            <div class="button-container">
+                <button class="toggle-btn" onclick="toggleText()">Mostra Predizione</button>
+                <div class="hidden-text" id="hiddenText">
+                    test
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div id="helpModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Come vengono addestrati gli Alberi Decisionali</h2>
+
+            <div class="flow-diagram">
+                <div class="flow-item">
+                    <div class="dataset-viz"></div>
+                    <div>Dataset</div>
+                    <small>Dati di training</small>
+                </div>
+
+                <div class="flow-arrow">→</div>
+
+                <div class="flow-item">
+                    <div class="algorithm-viz">CART</div>
+                    <div>Algoritmo</div>
+                    <small>Suddivisioni ottimali</small>
+                </div>
+
+                <div class="flow-arrow">→</div>
+
+                <div class="flow-item">
+                    <div class="tree-viz">
+                        <svg viewBox="0 0 60 40">
+                            <line x1="30" y1="8" x2="15" y2="25"></line>
+                            <line x1="30" y1="8" x2="45" y2="25"></line>
+                            <line x1="15" y1="25" x2="8" y2="35"></line>
+                            <line x1="15" y1="25" x2="22" y2="35"></line>
+                            <circle cx="30" cy="8"></circle>
+                            <circle cx="15" cy="25"></circle>
+                            <circle cx="45" cy="25"></circle>
+                            <circle cx="8" cy="35"></circle>
+                            <circle cx="22" cy="35"></circle>
+                        </svg>
+                    </div>
+                    <div>Albero</div>
+                    <small>Modello finale</small>
+                </div>
+            </div>
+
+            <div style="background: rgba(139, 21, 56, 0.1); padding: 15px; border-radius: 8px; margin-top: 20px;">
+                <p><strong>Processo CART:</strong></p>
+                <p>• <strong>Suddivisione</strong>: Trova la migliore divisione dei dati basata su una caratteristica</p>
+                <p>• <strong>Criteri</strong>: Usa Gini Impurity o Entropia per valutare le divisioni</p>
+                <p>• <strong>Ricorsione</strong>: Ripete il processo per ogni sottoinsieme</p>
+                <p>• <strong>Terminazione</strong>: Si ferma quando raggiunge criteri di stop (profondità, purezza, ecc.)</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const ANALYSIS_DURATION = 8000;
+        let trees = [];
+        let illuminationIntervals = [];
+
+        function generateTreeStructure() {
+            const structures = [
+                // Albero binario completo
+                {
+                    nodes: [
+                        {x: 50, y: 15, id: 0}, // root
+                        {x: 25, y: 45, id: 1}, // figlio sinistro
+                        {x: 75, y: 45, id: 2}, // figlio destro
+                        {x: 15, y: 75, id: 3}, // nipote sx-sx
+                        {x: 35, y: 75, id: 4}, // nipote sx-dx
+                        {x: 65, y: 75, id: 5}, // nipote dx-sx
+                        {x: 85, y: 75, id: 6}  // nipote dx-dx
+                    ],
+                    connections: [[0,1], [0,2], [1,3], [1,4], [2,5], [2,6]]
+                },
+                // Albero binario parziale (solo lato sinistro)
+                {
+                    nodes: [
+                        {x: 50, y: 20, id: 0}, // root
+                        {x: 30, y: 50, id: 1}, // figlio sinistro
+                        {x: 70, y: 50, id: 2}, // figlio destro
+                        {x: 20, y: 80, id: 3}, // nipote sx-sx
+                        {x: 40, y: 80, id: 4}  // nipote sx-dx
+                    ],
+                    connections: [[0,1], [0,2], [1,3], [1,4]]
+                },
+                // Albero binario parziale (solo lato destro)
+                {
+                    nodes: [
+                        {x: 50, y: 20, id: 0}, // root
+                        {x: 30, y: 50, id: 1}, // figlio sinistro
+                        {x: 70, y: 50, id: 2}, // figlio destro
+                        {x: 60, y: 80, id: 3}, // nipote dx-sx
+                        {x: 80, y: 80, id: 4}  // nipote dx-dx
+                    ],
+                    connections: [[0,1], [0,2], [2,3], [2,4]]
+                },
+                // Albero binario sbilanciato (catena sinistra)
+                {
+                    nodes: [
+                        {x: 50, y: 15, id: 0}, // root
+                        {x: 30, y: 40, id: 1}, // figlio sinistro
+                        {x: 70, y: 40, id: 2}, // figlio destro
+                        {x: 20, y: 65, id: 3}, // nipote sx-sx
+                        {x: 10, y: 85, id: 4}  // pronipote
+                    ],
+                    connections: [[0,1], [0,2], [1,3], [3,4]]
+                },
+                // Albero binario sbilanciato (catena destra)
+                {
+                    nodes: [
+                        {x: 50, y: 15, id: 0}, // root
+                        {x: 30, y: 40, id: 1}, // figlio sinistro
+                        {x: 70, y: 40, id: 2}, // figlio destro
+                        {x: 80, y: 65, id: 3}, // nipote dx-dx
+                        {x: 90, y: 85, id: 4}  // pronipote
+                    ],
+                    connections: [[0,1], [0,2], [2,3], [3,4]]
+                },
+                // Albero binario medio
+                {
+                    nodes: [
+                        {x: 50, y: 20, id: 0}, // root
+                        {x: 25, y: 50, id: 1}, // figlio sinistro
+                        {x: 75, y: 50, id: 2}, // figlio destro
+                        {x: 15, y: 80, id: 3}, // nipote sx-sx
+                        {x: 85, y: 80, id: 4}  // nipote dx-dx
+                    ],
+                    connections: [[0,1], [0,2], [1,3], [2,4]]
+                }
+            ];
+
+            return structures[Math.floor(Math.random() * structures.length)];
+        }
+
+        function createTrees() {
+            const container = document.getElementById('treesContainer');
+
+            for (let i = 0; i < 10; i++) {
+                const treeDiv = document.createElement('div');
+                treeDiv.className = 'tree';
+                treeDiv.id = `tree-${i}`;
+
+                const treeStructure = generateTreeStructure();
+                trees[i] = treeStructure;
+
+                const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                svg.classList.add('tree-svg');
+                svg.setAttribute('viewBox', '0 0 100 100');
+
+                // Prima disegna i rami (così stanno sotto i nodi)
+                treeStructure.connections.forEach((connection, connIndex) => {
+                    const [fromId, toId] = connection;
+                    const fromNode = treeStructure.nodes.find(n => n.id === fromId);
+                    const toNode = treeStructure.nodes.find(n => n.id === toId);
+
+                    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                    line.classList.add('tree-branch');
+                    line.setAttribute('x1', fromNode.x);
+                    line.setAttribute('y1', fromNode.y);
+                    line.setAttribute('x2', toNode.x);
+                    line.setAttribute('y2', toNode.y);
+                    line.dataset.treeId = i;
+                    line.dataset.connectionId = connIndex;
+
+                    svg.appendChild(line);
+                });
+
+                // Poi disegna i nodi
+                treeStructure.nodes.forEach(node => {
+                    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    circle.classList.add('tree-node');
+                    circle.setAttribute('cx', node.x);
+                    circle.setAttribute('cy', node.y);
+                    circle.setAttribute('r', '4');
+                    circle.dataset.treeId = i;
+                    circle.dataset.nodeId = node.id;
+
+                    svg.appendChild(circle);
+                });
+
+                treeDiv.appendChild(svg);
+                container.appendChild(treeDiv);
+            }
+        }
+
+        function illuminateTree(treeIndex) {
+            // Rimuovi eventuali highlight precedenti per questo albero
+            const allNodes = document.querySelectorAll(`[data-tree-id="${treeIndex}"]`);
+            allNodes.forEach(element => {
+                element.classList.remove('highlighted', 'pulsing');
+            });
+
+            const treeStructure = trees[treeIndex];
+            const nodes = document.querySelectorAll(`circle[data-tree-id="${treeIndex}"]`);
+            const branches = document.querySelectorAll(`line[data-tree-id="${treeIndex}"]`);
+
+            if (nodes.length === 0) return;
+
+            // Seleziona un percorso casuale di nodi
+            const pathLength = Math.floor(Math.random() * Math.min(4, nodes.length)) + 2;
+            const selectedNodeIds = new Set();
+            const selectedConnectionIds = new Set();
+
+            // Inizia dalla radice (nodo 0) se esiste
+            let currentNodeId = 0;
+            selectedNodeIds.add(currentNodeId);
+
+            // Crea un percorso seguendo le connessioni
+            for (let step = 0; step < pathLength - 1; step++) {
+                const possibleConnections = treeStructure.connections
+                    .map((conn, index) => ({connection: conn, index}))
+                    .filter(({connection}) =>
+                        connection.includes(currentNodeId) &&
+                        !selectedNodeIds.has(connection[0] === currentNodeId ? connection[1] : connection[0])
+                    );
+
+                if (possibleConnections.length === 0) break;
+
+                const randomConnection = possibleConnections[Math.floor(Math.random() * possibleConnections.length)];
+                const nextNodeId = randomConnection.connection[0] === currentNodeId ?
+                    randomConnection.connection[1] : randomConnection.connection[0];
+
+                selectedNodeIds.add(nextNodeId);
+                selectedConnectionIds.add(randomConnection.index);
+                currentNodeId = nextNodeId;
+            }
+
+            // Anima i nodi e i rami selezionati
+            const selectedNodesArray = Array.from(selectedNodeIds);
+            const selectedConnectionsArray = Array.from(selectedConnectionIds);
+
+            selectedNodesArray.forEach((nodeId, index) => {
+                const node = document.querySelector(`circle[data-tree-id="${treeIndex}"][data-node-id="${nodeId}"]`);
+                if (node) {
+                    setTimeout(() => {
+                        node.classList.add('highlighted', 'pulsing');
+                    }, index * 150);
+                }
+            });
+
+            selectedConnectionsArray.forEach((connId, index) => {
+                const branch = document.querySelector(`line[data-tree-id="${treeIndex}"][data-connection-id="${connId}"]`);
+                if (branch) {
+                    setTimeout(() => {
+                        branch.classList.add('highlighted');
+                    }, index * 150 + 75);
+                }
+            });
+
+            // Rimuovi gli highlight dopo 2 secondi
+            setTimeout(() => {
+                selectedNodesArray.forEach(nodeId => {
+                    const node = document.querySelector(`circle[data-tree-id="${treeIndex}"][data-node-id="${nodeId}"]`);
+                    if (node) {
+                        node.classList.remove('highlighted', 'pulsing');
+                    }
+                });
+
+                selectedConnectionsArray.forEach(connId => {
+                    const branch = document.querySelector(`line[data-tree-id="${treeIndex}"][data-connection-id="${connId}"]`);
+                    if (branch) {
+                        branch.classList.remove('highlighted');
+                    }
+                });
+            }, 2000);
+        }
+
+        function startRandomIlluminations() {
+            // Cancella eventuali illuminazioni precedenti
+            illuminationIntervals.forEach(interval => clearInterval(interval));
+            illuminationIntervals = [];
+
+            // Crea intervalli casuali per illuminare gli alberi durante l'analisi
+            for (let i = 0; i < 10; i++) {
+                const interval = setInterval(() => {
+                    illuminateTree(i);
+                }, Math.random() * 2000 + 500); // Intervallo casuale tra 500ms e 2.5s
+
+                illuminationIntervals.push(interval);
+            }
+
+            // Ferma le illuminazioni alla fine dell'analisi
+            setTimeout(() => {
+                illuminationIntervals.forEach(interval => clearInterval(interval));
+                illuminationIntervals = [];
+            }, ANALYSIS_DURATION);
+        }
+
+        function startAnalysis() {
+            const btn = document.getElementById('startBtn');
+            const scannerLine = document.getElementById('scannerLine');
+
+            btn.disabled = true;
+            btn.textContent = 'Elaborazione Audio...';
+
+            // Avvia la linea di scansione
+            scannerLine.classList.add('active');
+
+            // Avvia le illuminazioni casuali degli alberi
+            startRandomIlluminations();
+
+            setTimeout(() => {
+                btn.disabled = false;
+                btn.textContent = 'Avvia Audio';
+                scannerLine.classList.remove('active');
+            }, ANALYSIS_DURATION + 100);
+        }
+
+        function toggleText() {
+            const textElement = document.getElementById('hiddenText');
+            const button = textElement.previousElementSibling;
+
+            textElement.classList.toggle('show');
+            button.textContent = textElement.classList.contains('show') ? 'Nascondi Predizione' : 'Mostra Predizione';
+        }
+
+        function toggleModal() {
+            const modal = document.getElementById('helpModal');
+            modal.style.display = modal.style.display === 'block' ? 'none' : 'block';
+        }
+
+        // Chiudi modal cliccando fuori
+        window.onclick = function(event) {
+            const modal = document.getElementById('helpModal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        }
+
+        // Chiudi modal con la X
+        document.addEventListener('DOMContentLoaded', function() {
+            const closeBtn = document.querySelector('.close');
+            if (closeBtn) {
+                closeBtn.onclick = function() {
+                    document.getElementById('helpModal').style.display = 'none';
+                }
+            }
+        });
+
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function () {
+                document.querySelectorAll('.nav-item').forEach(nav => {
+                    nav.style.background = 'rgba(255,255,255,0.15)';
+                });
+                this.style.background = 'rgba(255,255,255,0.3)';
+            });
+        });
+
+        window.addEventListener('load', function () {
+            createTrees();
+
+            const contentBoxes = document.querySelectorAll('.content-box');
+            contentBoxes.forEach((box, index) => {
+                box.style.transform = 'translateY(20px)';
+                box.style.opacity = '0.7';
+                setTimeout(() => {
+                    box.style.transform = 'translateY(0)';
+                    box.style.opacity = '1';
+                }, index * 200 + 300);
+            });
+        });
+    </script>
+</body>
+</html>
