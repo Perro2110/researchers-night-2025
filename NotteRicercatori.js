@@ -1,8 +1,9 @@
-
         const ANALYSIS_DURATION = 8000;
         let trees = [];
         let illuminationIntervals = [];
-        let currentForestType = 'malati-sani'; // Iniziale: malati/sani
+        let currentForestType = 'malati-sani';
+        let selectedAudioType = null;
+        let currentAudio = null; // Per tenere traccia dell'audio in riproduzione
 
         // Cache per mantenere le stesse foreste
         let forestCache = {
@@ -260,12 +261,62 @@
             }, ANALYSIS_DURATION);
         }
 
+        function playSelectedAudio() {
+            if (!selectedAudioType) {
+                alert('Seleziona prima un audio dalla sidebar!');
+                return false;
+            }
+
+            // Ferma l'audio precedente se in riproduzione
+            if (currentAudio) {
+                currentAudio.pause();
+                currentAudio = null;
+            }
+
+            try {
+                // Crea il percorso del file audio
+                const audioPath = `${selectedAudioType}.wav`;
+                currentAudio = new Audio(audioPath);
+                
+                // Gestisci eventuali errori di caricamento
+                currentAudio.onerror = function() {
+                    console.warn(`Impossibile caricare il file audio: ${audioPath}`);
+                    alert(`File audio non trovato: ${audioPath}`);
+                };
+
+                // Riproduci l'audio
+                currentAudio.play().catch(error => {
+                    console.warn('Errore durante la riproduzione:', error);
+                });
+
+                return true;
+            } catch (error) {
+                console.warn('Errore durante la creazione dell\'audio:', error);
+                return false;
+            }
+        }
+
         function startAnalysis() {
+            // Verifica se è stato selezionato un audio
+            if (!selectedAudioType) {
+                alert('Seleziona prima un audio dalla sidebar!');
+                return;
+            }
+
             const btn = document.getElementById('startBtn');
             const scannerLine = document.getElementById('scannerLine');
 
             btn.disabled = true;
             btn.textContent = 'Elaborazione Audio...';
+
+            // Avvia la riproduzione dell'audio
+            const audioStarted = playSelectedAudio();
+            
+            if (!audioStarted) {
+                btn.disabled = false;
+                btn.textContent = 'Avvia Audio';
+                return;
+            }
 
             // Avvia la linea di scansione
             scannerLine.classList.add('active');
@@ -278,6 +329,22 @@
                 btn.textContent = 'Avvia Audio';
                 scannerLine.classList.remove('active');
             }, ANALYSIS_DURATION + 100);
+        }
+
+        function displaySelectedAudio(audioType, audioName) {
+            const displayArea = document.getElementById('audioDisplayArea');
+            selectedAudioType = audioType;
+
+            // Crea il percorso dell'immagine
+            const imagePath = `${audioType}.png`;
+
+            // Crea il contenuto HTML per l'area di visualizzazione
+            displayArea.innerHTML = `
+                <img src="${imagePath}" alt="${audioName}" class="audio-image" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                <div class="no-selection" style="display: none;">Immagine non disponibile</div>
+                <div class="audio-info">🎵 ${audioName}</div>
+                <div class="scanner-line" id="scannerLine"></div>
+            `;
         }
 
         function toggleText() {
@@ -380,9 +447,12 @@
             // Seleziona il nuovo audio
             audioElement.classList.add('selected');
 
-            // Aggiorna il testo dell'area audio
-            const audioArea = document.querySelector('.content-box span');
-            audioArea.textContent = `🎵 ${audioElement.textContent}`;
+            // Ottieni il tipo di audio e il nome
+            const audioType = audioElement.dataset.audioType;
+            const audioName = audioElement.textContent;
+
+            // Visualizza l'immagine e le informazioni dell'audio selezionato
+            displaySelectedAudio(audioType, audioName);
         }
 
         // Chiudi modal cliccando fuori
