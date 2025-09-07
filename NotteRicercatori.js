@@ -300,9 +300,9 @@
             // Aggiorna il contenuto in base alla modalità corrente
             const chickenContainer = document.querySelector('.chicken-container');
             if (currentForestType === 'uccellini') {
-                chickenContainer.textContent = '🐓 GALLO';
+                chickenContainer.textContent = '🐓 LUMEN RESULT';
             } else {
-                chickenContainer.textContent = '🐔 POLLO';
+                chickenContainer.textContent = '🐔 LUMEN RESULT';
             }
         }
 
@@ -325,9 +325,9 @@
                     if (modelArea.classList.contains('flipped')) {
                         const chickenContainer = document.querySelector('.chicken-container');
                         if (forestType === 'uccellini') {
-                            chickenContainer.textContent = '🐓 GALLO';
+                            chickenContainer.textContent = '🐓 LUMEN RESULT';
                         } else {
-                            chickenContainer.textContent = '🐔 POLLO';
+                            chickenContainer.textContent = '🐔 LUMEN RESULT';
                         }
                     }
                 }, 300);
