@@ -14,26 +14,26 @@
         <div class="sidebar">
             <h2>Menu</h2>
             <div class="nav-category" onclick="toggleCategory('malati-sani')">
-                <span>👥 Malati/Sani</span>
+                <span><svg style="margin-right: 1px;padding-top:1px;" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-users-icon lucide-users"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg> Malati/Sani</span>
                 <span class="arrow" id="arrow-malati-sani">▼</span>
             </div>
             <div class="nav-submenu" id="submenu-malati-sani">
                 <div class="nav-item sub-item" data-audio-type="Malati/malato1">Audio <!-- Malato --> 1</div>
-                <div class="nav-item sub-item" data-audio-type="Malati/malato2">Audio <!-- Malato --> 2</div>
-                <div class="nav-item sub-item" data-audio-type="Malati/malato3">Audio <!-- Malato --> 3</div>
-                <div class="nav-item sub-item" data-audio-type="Malati/malato4">Audio <!-- Malato --> 4</div>
-                <div class="nav-item sub-item" data-audio-type="Malati/malato5">Audio <!-- Malato --> 5</div>
-                <div class="nav-item sub-item" data-audio-type="Malati/malato6">Audio <!-- Malato --> 6</div>
-                <div class="nav-item sub-item" data-audio-type="Sani/sano1">Audio<!-- Sano --> 7</div>
-                <div class="nav-item sub-item" data-audio-type="Sani/sano2">Audio<!-- Sano --> 8</div>
-                <div class="nav-item sub-item" data-audio-type="Sani/sano3">Audio<!-- Sano --> 9</div>
-                <div class="nav-item sub-item" data-audio-type="Sani/sano4">Audio<!-- Sano --> 10</div>
-                <div class="nav-item sub-item" data-audio-type="Sani/sano5">Audio<!-- Sano --> 11</div>
+                <div class="nav-item sub-item" data-audio-type="Malati/malato6">Audio <!-- Malato --> 2</div>
+                <div class="nav-item sub-item" data-audio-type="Sani/sano1">Audio<!-- Sano --> 3</div>
+                <div class="nav-item sub-item" data-audio-type="Sani/sano2">Audio<!-- Sano --> 4</div>
+                <div class="nav-item sub-item" data-audio-type="Malati/malato2">Audio <!-- Malato --> 5</div>
+                <div class="nav-item sub-item" data-audio-type="Malati/malato3">Audio <!-- Malato --> 6</div>
+                <div class="nav-item sub-item" data-audio-type="Sani/sano3">Audio<!-- Sano --> 7</div>
+                <div class="nav-item sub-item" data-audio-type="Malati/malato4">Audio <!-- Malato --> 8</div>
+                <div class="nav-item sub-item" data-audio-type="Sani/sano4">Audio<!-- Sano --> 9</div>
+                <div class="nav-item sub-item" data-audio-type="Sani/sano5">Audio<!-- Sano --> 10</div>
+                <div class="nav-item sub-item" data-audio-type="Malati/malato5">Audio <!-- Malato --> 11</div>
                 <div class="nav-item sub-item" data-audio-type="Sani/sano6">Audio<!-- Sano --> 12</div>
             </div>
 
             <div class="nav-category" onclick="toggleCategory('uccellini')">
-                <span>🐦 Uccellini</span>
+                <span><svg style="margin-right: 5px;padding-top:1px;" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-bird-icon lucide-bird"><path d="M16 7h.01"/><path d="M3.4 18H12a8 8 0 0 0 8-8V7a4 4 0 0 0-7.28-2.3L2 20"/><path d="m20 7 2 .5-2 .5"/><path d="M10 18v3"/><path d="M14 17.75V21"/><path d="M7 18a6 6 0 0 0 3.84-10.61"/></svg>Uccellini</span>
                 <span class="arrow" id="arrow-uccellini">▼</span>
             </div>
             <div class="nav-submenu" id="submenu-uccellini">
@@ -57,11 +57,10 @@
             <div class="content-row">
                 <div class="content-box" id="audioDisplayArea">
                     <span class="no-selection">Seleziona un Audio</span>
-                    <div class="scanner-line" id="scannerLine"></div>
                 </div>
 
                 <div class="content-box">
-                    <button class="magnify-btn" id="magnifyBtn" onclick="toggleModelFlip()" style="margin-right: auto;">🔍</button>
+                    <button class="magnify-btn" id="magnifyBtn" onclick="toggleModelFlip()" style="margin-right: auto;"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search-icon lucide-search"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></button>
 
                     <!-- <span style="position: absolute; top: 10px; left: 15px; font-size: 14px; z-index: 5;">Area Modello</span> -->
                     <div class="model-area" id="modelArea">

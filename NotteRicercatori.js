@@ -168,8 +168,7 @@
 
             const treeStructure = trees[treeIndex];
             const nodes = document.querySelectorAll(`circle[data-tree-id="${treeIndex}"]`);
-            const branches = document.querySelectorAll(`line[data-tree-id="${treeIndex}"]`);
-
+            
             if (nodes.length === 0) return;
 
             // Seleziona un percorso casuale di nodi
@@ -241,7 +240,7 @@
             }, 2000);
         }
 
-        function startRandomIlluminations() {
+        function startRandomIlluminations(duration) {
             // Cancella eventuali illuminazioni precedenti
             illuminationIntervals.forEach(interval => clearInterval(interval));
             illuminationIntervals = [];
@@ -259,11 +258,11 @@
             setTimeout(() => {
                 illuminationIntervals.forEach(interval => clearInterval(interval));
                 illuminationIntervals = [];
-            }, ANALYSIS_DURATION);
+            }, duration*1000);
         }
 
         // Funzione per colorare progressivamente l'immagine dello spettrogramma
-        function startSpectrogramColoring() {
+        function startSpectrogramColoring(duration) {
             const mask = document.querySelector('.spectrogram-mask');
             if (!mask) return;
 
@@ -277,7 +276,7 @@
 
             let progress = 0;
             const totalSteps = 100;
-            const stepDuration = ANALYSIS_DURATION / totalSteps;
+            const stepDuration = duration*1000 / totalSteps;
 
             coloringInterval = setInterval(() => {
                 progress++;
@@ -321,6 +320,28 @@
                     console.warn('Errore durante la riproduzione:', error);
                 });
 
+               currentAudio.addEventListener("loadeddata", () => {
+                    // Avvia la linea di scansione
+                    const scannerLine = document.getElementById('scannerLine');
+                    const btn = document.getElementById('startBtn');
+                    const mask = document.querySelector('.spectrogram-mask');
+
+                    scannerLine.classList.add('active');
+                    scannerLine.style = 'animation: scanner '+(currentAudio.duration+0.5)+'s linear;';
+
+                    // Avvia le illuminazioni casuali degli alberi
+                    startRandomIlluminations(currentAudio.duration);
+                    startSpectrogramColoring(currentAudio.duration); // Avvia la colorazione progressiva
+
+                    setTimeout(() => {
+                        btn.disabled = false;
+                        btn.textContent = 'Avvia Audio';
+                        scannerLine.classList.remove('active');
+                        scannerLine.style = '';
+                        mask.style.background = 'linear-gradient(to right, transparent 0%, rgba(33, 38, 45, 0.95) 0%)';
+                    }, currentAudio.duration*1000 + 100);
+               });
+
                 return true;
             } catch (error) {
                 console.warn('Errore durante la creazione dell\'audio:', error);
@@ -336,7 +357,6 @@
             }
 
             const btn = document.getElementById('startBtn');
-            const scannerLine = document.getElementById('scannerLine');
 
             btn.disabled = true;
             btn.textContent = 'Elaborazione Audio...';
@@ -349,19 +369,6 @@
                 btn.textContent = 'Avvia Audio';
                 return;
             }
-
-            // Avvia la linea di scansione
-            scannerLine.classList.add('active');
-
-            // Avvia le illuminazioni casuali degli alberi
-            startRandomIlluminations();
-            startSpectrogramColoring(); // Avvia la colorazione progressiva
-
-            setTimeout(() => {
-                btn.disabled = false;
-                btn.textContent = 'Avvia Audio';
-                scannerLine.classList.remove('active');
-            }, ANALYSIS_DURATION + 100);
         }
 
         function displaySelectedAudio(audioType, audioName) {
@@ -376,6 +383,7 @@
                 <div class="spectrogram-container">
                     <img src="${imagePath}" alt="${audioName}" class="audio-image" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
                     <div class="spectrogram-mask"></div>
+                    <div class="scanner-line" id="scannerLine"></div>
                     <div class="no-selection" style="display: none;">Immagine non disponibile</div>
                 </div>
                 <div class="audio-info">🎵 ${audioName}</div>
