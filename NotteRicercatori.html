@@ -5,9 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Web App Notte Ricercatori</title>
     <link rel="stylesheet" type="text/css" href="NotteRicercatori.css">
-    <script src="NotteRicercatori.js">
-    </script>
-
+    <script src="NotteRicercatori.js"></script>
 </head>
 <body>
     <div class="container">
@@ -44,11 +42,15 @@
                 <div class="nav-item sub-item" data-audio-type="Uccellini/uccellino5">Audio Uccello 5</div>
                 <div class="nav-item sub-item" data-audio-type="Uccellini/uccellino6">Audio Uccello 6</div>
             </div>
+
+            <a class="nav-item nav-category" style="text-decoration: none;color:white" href="challenge.html">Sfida</a>
         </div>
 
         <div class="main-content">
             <div class="buttons-row">
                 <button class="start-btn" id="startBtn" onclick="startAnalysis()">Avvia Audio</button>
+                
+                <a style="margin-left:65%" class="challenge-btn" id="challengeBtn" href="challenge.html">Avvia Sfida</a>
                 <div style="display: flex; gap: 10px;">
                     <button class="help-btn" id="helpBtn" onclick="toggleModal()">?</button>
                 </div>

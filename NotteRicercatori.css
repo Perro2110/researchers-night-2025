@@ -149,6 +149,20 @@ body {
     border: 1px solid rgba(88, 166, 255, 0.3);
 }
 
+.challenge-btn {
+    background: linear-gradient(135deg, #1feb52 0%, #13da09 100%);
+    color: white;
+    border: none;
+    padding: 12px 30px;
+    font-size: 16px;
+    border-radius: 25px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(31, 235, 82, 0.4);
+    border: 1px solid rgba(88, 166, 255, 0.3);
+    text-decoration: none;
+}
+
 .help-btn, .magnify-btn {
     width: 50px;
     height: 50px;
@@ -241,6 +255,21 @@ body {
     flex-direction: column;
     align-items: center;
     justify-content: center;
+}
+
+.spectrogram-challenge-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+div#challengeScreen {
+    height: 100%;
+    width: 100%;
 }
 
 /* Wrapper per immagine - NUOVO per contenere immagine, maschera e scanner */
