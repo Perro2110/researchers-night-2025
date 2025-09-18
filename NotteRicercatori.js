@@ -1,4 +1,4 @@
-        const ANALYSIS_DURATION = 8000;
+const ANALYSIS_DURATION = 8000;
         let trees = [];
         let illuminationIntervals = [];
         let currentForestType = 'malati-sani';
@@ -168,7 +168,7 @@
 
             const treeStructure = trees[treeIndex];
             const nodes = document.querySelectorAll(`circle[data-tree-id="${treeIndex}"]`);
-            
+
             if (nodes.length === 0) return;
 
             // Seleziona un percorso casuale di nodi
@@ -268,7 +268,7 @@
 
             // Reset della maschera
             mask.style.background = 'linear-gradient(to right, transparent 0%, rgba(33, 38, 45, 0.95) 0%)';
-            
+
             // Pulisce l'intervallo precedente se esiste
             if (coloringInterval) {
                 clearInterval(coloringInterval);
@@ -281,7 +281,7 @@
             coloringInterval = setInterval(() => {
                 progress++;
                 const percentage = (progress / totalSteps) * 100;
-                
+
                 // Aggiorna il gradiente per rivelare progressivamente l'immagine colorata
                 mask.style.background = `linear-gradient(to right, transparent ${percentage}%, rgba(33, 38, 45, 0.95) ${percentage}%)`;
 
@@ -308,7 +308,7 @@
                 // Crea il percorso del file audio
                 const audioPath = `${selectedAudioType}.wav`;
                 currentAudio = new Audio(audioPath);
-                
+
                 // Gestisci eventuali errori di caricamento
                 currentAudio.onerror = function() {
                     console.warn(`Impossibile caricare il file audio: ${audioPath}`);
@@ -363,7 +363,7 @@
 
             // Avvia la riproduzione dell'audio
             const audioStarted = playSelectedAudio();
-            
+
             if (!audioStarted) {
                 btn.disabled = false;
                 btn.textContent = 'Avvia Audio';
@@ -394,6 +394,20 @@
         function toggleText() {
             const textElement = document.getElementById('hiddenText');
             const button = textElement.previousElementSibling;
+
+            // Aggiorna il testo basandosi sul tipo di audio selezionato
+            if (selectedAudioType) {
+                if (selectedAudioType.includes('Malati/')) {
+                    textElement.textContent = 'Malato';
+                    textElement.style.color = '#ff4444'; // Rosso per malato
+                } else if (selectedAudioType.includes('Sani/') || selectedAudioType.includes('Uccellini/')) {
+                    textElement.textContent = 'Sano';
+                    textElement.style.color = '#44ff44'; // Verde per sano
+                }
+            } else {
+                textElement.textContent = 'Seleziona un audio';
+                textElement.style.color = '#ffffff'; // Bianco di default
+            }
 
             textElement.classList.toggle('show');
             button.textContent = textElement.classList.contains('show') ? 'Nascondi Predizione' : 'Mostra Predizione';
