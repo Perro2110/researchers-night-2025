@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web App Notte Ricercatori</title>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            height: 100vh;
+            background: linear-gradient(135deg, #0a0e1a 0%, #1a1f2e 50%, #0f1419 100%);
+            color: #e8eaed;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: linear-gradient(135deg, #141b2d 0%, #0d1117 100%);
+            color: #e8eaed;
+            padding: 20px;
+            box-shadow: 2px 0 20px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid #30363d;
+        }
+
+        .sidebar h2 {
+            margin-bottom: 30px;
+            font-size: 24px;
+            text-align: center;
+            background: linear-gradient(135deg, #58a6ff 0%, #1f6feb 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: bold;
+        }
+
+        .nav-category {
+            padding: 12px 16px;
+            margin: 5px 0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(88, 166, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            border: 2px solid rgba(88, 166, 255, 0.2);
+        }
+
+        .nav-category:hover {
+            background: rgba(88, 166, 255, 0.2);
+            transform: translateX(3px);
+            border-color: rgba(88, 166, 255, 0.4);
+            box-shadow: 0 4px 12px rgba(88, 166, 255, 0.3);
+        }
+
+        .nav-category.active {
+            background: rgba(88, 166, 255, 0.25);
+            border-color: rgba(88, 166, 255, 0.5);
+            box-shadow: 0 4px 15px rgba(88, 166, 255, 0.4);
+        }
+
+        .arrow {
+            font-size: 12px;
+            transition: transform 0.3s ease;
+            color: rgba(88, 166, 255, 0.8);
+        }
+
+        .arrow.rotated {
+            transform: rotate(180deg);
+        }
+
+        .nav-submenu {
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            opacity: 0;
+            margin-left: 10px;
+        }
+
+        .nav-submenu.open {
+            max-height: 500px;
+            opacity: 1;
+            margin-bottom: 10px;
+        }
+
+        .nav-item {
+            padding: 12px 16px;
+            margin: 5px 0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(88, 166, 255, 0.08);
+        }
+
+        .nav-item:hover {
+            background: rgba(88, 166, 255, 0.15);
+            transform: translateX(5px);
+        }
+
+        .sub-item {
+            padding: 8px 12px;
+            margin: 2px 0;
+            font-size: 14px;
+            background: rgba(48, 54, 61, 0.5);
+            border-left: 3px solid rgba(88, 166, 255, 0.5);
+            font-weight: normal;
+            color: #c9d1d9;
+        }
+
+        .sub-item:hover {
+            background: rgba(88, 166, 255, 0.15);
+            transform: translateX(3px);
+            border-left-color: #58a6ff;
+            color: #e8eaed;
+        }
+
+        .sub-item.selected {
+            background: rgba(88, 166, 255, 0.25);
+            border-left-color: #58a6ff;
+            font-weight: bold;
+            color: #ffffff;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            background: linear-gradient(135deg, #0d1117 0%, #161b22 50%, #0a0e1a 100%);
+        }
+
+        .start-btn, .help-btn, .magnify-btn {
+            background: linear-gradient(135deg, #1f6feb 0%, #0969da 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 16px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(31, 111, 235, 0.4);
+            border: 1px solid rgba(88, 166, 255, 0.3);
+        }
+
+        .challenge-btn {
+            background: linear-gradient(135deg, #1feb52 0%, #13da09 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 16px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(31, 235, 82, 0.4);
+            border: 1px solid rgba(88, 166, 255, 0.3);
+            text-decoration: none;
+        }
+
+        .help-btn, .magnify-btn {
+            width: 50px;
+            height: 50px;
+            padding: 0;
+            border-radius: 50%;
+            font-size: 20px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .start-btn:hover, .help-btn:hover, .magnify-btn:hover, .challenge-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(31, 111, 235, 0.6);
+            background: linear-gradient(135deg, #58a6ff 0%, #1f6feb 100%);
+        }
+        .challenge-btn:hover {
+            box-shadow: 0 6px 20px rgba(31, 235, 82, 0.6);
+            background: linear-gradient(135deg, #5eff84 0%, #1feb52 100%);
+        }
+
+        .start-btn:active, .help-btn:active, .magnify-btn:active, .challenge-btn:active {
+            transform: translateY(0);
+        }
+
+        .start-btn:disabled, .help-btn:disabled, .magnify-btn:disabled, .challenge-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .content-row {
+            display: flex;
+            gap: 20px;
+            flex: 1;
+        }
+
+        .content-box {
+            flex: 1;
+            background: linear-gradient(135deg, #21262d 0%, #30363d 100%);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            border: 2px dashed rgba(88, 166, 255, 0.4);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #c9d1d9;
+            font-size: 18px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .content-box:hover {
+            background: linear-gradient(135deg, #2d333b 0%, #373e47 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(88, 166, 255, 0.25);
+            border-color: rgba(88, 166, 255, 0.6);
+        }
+
+        .spectrogram-container {
+            position: relative;
+            width: 100%;
+            height: min-content;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .audio-image {
+            width: 100%;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+            object-fit:fill;
+            border: 1px solid rgba(88, 166, 255, 0.3);
+        }
+
+        .spectrogram-mask {
+            position: absolute;
+            width: 97.2%;
+            height: 97%;
+            left: 0;
+            background: linear-gradient(to right, transparent 0%, rgba(33, 38, 45, 0.95) 0%);
+            z-index: 5;
+            margin-bottom: 10px;
+            border-top-left-radius: 8px;
+            border-bottom-left-radius: 8px;
+            transition: background 0.001s ease;
+            object-fit: contain;
+            border: 1px solid rgba(88, 166, 255, 0.3);
+        }
+
+        .scanner-line {
+            position: absolute;
+            top: 0;
+            left: -2px;
+            width: 2px;
+            height: 97%;
+            background: linear-gradient(135deg, #58a6ff 0%, #1f6feb 100%);
+            box-shadow: 0 0 10px rgba(88, 166, 255, 0.8), 0 0 20px rgba(31, 111, 235, 0.6);
+            opacity: 0;
+            z-index: 10;
+        }
+
+        .scanner-line.active {
+            opacity: 1;
+        }
+
+        @keyframes scanner {
+            0% { left: -2px; opacity: 0; }
+            5% { opacity: 1; }
+            95% { opacity: 1; }
+            100% { left: 100%; opacity: 0; }
+        }
+
+        .button-container {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .buttons-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .toggle-btn {
+            background: linear-gradient(135deg, #1f6feb 0%, #0969da 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 16px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(31, 111, 235, 0.4);
+            border: 1px solid rgba(88, 166, 255, 0.3);
+        }
+
+        .toggle-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(31, 111, 235, 0.6);
+            background: linear-gradient(135deg, #58a6ff 0%, #1f6feb 100%);
+        }
+
+        .hidden-text {
+            background: rgba(31, 111, 235, 0.15);
+            border-left: 4px solid #58a6ff;
+            padding: 15px 20px;
+            margin-bottom: 0;
+            border-radius: 5px;
+            font-size: 18px;
+            color: #c9d1d9;
+            opacity: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        .hidden-text.show {
+            opacity: 1;
+            margin-bottom: 20px;
+            max-height: 200px;
+        }
+
+        .model-area {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s ease-in-out;
+            transform-style: preserve-3d;
+        }
+
+        .model-area.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .trees-container, .chicken-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            padding: 10px;
+            border-radius: 12px;
+        }
+
+        .trees-container {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            grid-template-rows: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .chicken-container {
+            transform: rotateY(180deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #58a6ff;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            background: linear-gradient(135deg, rgba(31, 111, 235, 0.05) 0%, rgba(88, 166, 255, 0.0) 100%);
+        }
+
+        .tree-svg {
+            width: 100%;
+            height: 100%;
+            min-height: 80px;
+        }
+        
+        .tree-node {
+            fill: #58a6ff; stroke: #1f6feb; stroke-width: 2; transition: all 0.3s ease; r: 4;
+        }
+        .tree-node.highlighted {
+            fill: #79c0ff; stroke: #58a6ff; r: 6; filter: drop-shadow(0 0 8px rgba(88, 166, 255, 0.8));
+        }
+        .tree-node.birds-theme {
+            fill: #3fb950; stroke: #2ea043;
+        }
+        .tree-node.birds-theme.highlighted {
+            fill: #56d364; stroke: #3fb950;
+        }
+        .tree-branch {
+            stroke: #58a6ff; stroke-width: 2; fill: none; transition: all 0.3s ease;
+        }
+        .tree-branch.highlighted {
+            stroke: #79c0ff; stroke-width: 3; filter: drop-shadow(0 0 4px rgba(88, 166, 255, 0.6));
+        }
+        .tree-branch.birds-theme {
+            stroke: #3fb950;
+        }
+        .tree-branch.birds-theme.highlighted {
+            stroke: #56d364; stroke-width: 3; filter: drop-shadow(0 0 4px rgba(86, 211, 100, 0.6));
+        }
+
+        .audio-info {
+            text-align: center;
+            font-size: 16px;
+            font-weight: bold;
+            margin-top: 10px;
+            color: #c9d1d9;
+        }
+
+        .no-selection {
+            font-size: 18px;
+            color: #7d8590;
+            text-align: center;
+        }
+        
+        .modal {
+            display: none; position: fixed; z-index: 1000; left: 0; top: 0;
+            width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #21262d 0%, #30363d 100%);
+            margin: 5% auto; padding: 30px; border: 1px solid rgba(88, 166, 255, 0.3);
+            border-radius: 15px; width: 80%; max-width: 600px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); position: relative;
+            animation: modalSlideIn 0.3s ease-out; color: #c9d1d9;
+        }
+        
+        @keyframes modalSlideIn {
+            from { opacity: 0; transform: translateY(-50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .close {
+            color: #7d8590; float: right; font-size: 28px; font-weight: bold;
+            position: absolute; top: 15px; right: 25px; cursor: pointer;
+            transition: color 0.3s;
+        }
+        
+        .close:hover, .close:focus { color: #58a6ff; }
+        
+        .modal h2 { color: #58a6ff; margin-bottom: 20px; font-size: 24px; text-align: center; }
+        
+        /* Styles for Detailed Report View */
+        .report-container {
+            width: 100%; height: 100%; padding: 15px; font-size: 14px;
+            overflow-y: auto; text-align: left; color: #c9d1d9;
+        }
+        .report-title {
+            text-align: center; color: #58a6ff; margin-bottom: 20px; font-size: 1.5em;
+        }
+        .legend-section, .rules-section {
+            margin-bottom: 20px; background: rgba(88, 166, 255, 0.05);
+            padding: 15px; border-radius: 8px; border: 1px solid rgba(88, 166, 255, 0.2);
+        }
+        .legend-section h4, .rules-section h4 {
+            margin-bottom: 10px; border-bottom: 2px solid rgba(88, 166, 255, 0.3);
+            padding-bottom: 5px;
+        }
+        .legend-item {
+            display: flex; align-items: center; margin-bottom: 8px; font-size: 0.9em;
+        }
+        .color-box {
+            width: 15px; height: 15px; border-radius: 3px;
+            margin-right: 10px; flex-shrink: 0;
+        }
+        .color-box.low-freq { background-color: #388bfd; } /* Blue */
+        .color-box.mid-low-freq { background-color: #3fb950; } /* Green */
+        .color-box.mid-freq { background-color: #d29922; } /* Yellow */
+        .color-box.high-freq { background-color: #f85149; } /* Red */
+        
+        .accordion summary {
+            cursor: pointer; padding: 10px; background-color: rgba(88, 166, 255, 0.1);
+            border-radius: 5px; transition: background-color 0.3s;
+        }
+        .accordion summary:hover { background-color: rgba(88, 166, 255, 0.2); }
+        
+        .code-block {
+            background-color: #161b22; padding: 10px; border-radius: 5px; margin-top: 5px;
+            font-family: 'Courier New', Courier, monospace; font-size: 12px;
+            white-space: pre-wrap; word-break: break-all;
+            border: 1px solid rgba(88, 166, 255, 0.2);
+        }
+
+        @media (max-width: 768px) {
+            .container { flex-direction: column; }
+            .sidebar { width: 100%; height: auto; }
+            .content-row { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <h2>Menu</h2>
+            <div class="nav-category" onclick="toggleCategory('malati-sani')">
+                <span><svg style="margin-right: 1px;padding-top:1px;" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg> Malati/Sani</span>
+                <span class="arrow" id="arrow-malati-sani">▼</span>
+            </div>
+            <div class="nav-submenu" id="submenu-malati-sani">
+                <div class="nav-item sub-item" data-audio-type="Malati/malato1">Audio 1</div>
+                <div class="nav-item sub-item" data-audio-type="Malati/malato6">Audio 2</div>
+                <div class="nav-item sub-item" data-audio-type="Sani/sano1">Audio 3</div>
+                <div class="nav-item sub-item" data-audio-type="Sani/sano2">Audio 4</div>
+                <div class="nav-item sub-item" data-audio-type="Malati/malato2">Audio 5</div>
+                <div class="nav-item sub-item" data-audio-type="Malati/malato3">Audio 6</div>
+                <div class="nav-item sub-item" data-audio-type="Sani/sano3">Audio 7</div>
+                <div class="nav-item sub-item" data-audio-type="Malati/malato4">Audio 8</div>
+                <div class="nav-item sub-item" data-audio-type="Sani/sano4">Audio 9</div>
+                <div class="nav-item sub-item" data-audio-type="Sani/sano5">Audio 10</div>
+                <div class="nav-item sub-item" data-audio-type="Malati/malato5">Audio 11</div>
+                <div class="nav-item sub-item" data-audio-type="Sani/sano6">Audio 12</div>
+            </div>
+
+            <div class="nav-category" onclick="toggleCategory('uccellini')">
+                <span><svg style="margin-right: 5px;padding-top:1px;" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 7h.01"/><path d="M3.4 18H12a8 8 0 0 0 8-8V7a4 4 0 0 0-7.28-2.3L2 20"/><path d="m20 7 2 .5-2 .5"/><path d="M10 18v3"/><path d="M14 17.75V21"/><path d="M7 18a6 6 0 0 0 3.84-10.61"/></svg>Uccellini</span>
+                <span class="arrow" id="arrow-uccellini">▼</span>
+            </div>
+            <div class="nav-submenu" id="submenu-uccellini">
+                <div class="nav-item sub-item" data-audio-type="Uccellini/uccellino5">Audio con uccellino</div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="buttons-row">
+                <button class="start-btn" id="startBtn" onclick="startAnalysis()">Avvia Audio</button>
+                <div style="margin-left:auto; display: flex; gap: 10px;">
+                    <button class="help-btn" id="helpBtn" onclick="toggleModal()">?</button>
+                </div>
+            </div>
+
+            <div class="content-row">
+                <div class="content-box" id="audioDisplayArea">
+                    <span class="no-selection">Seleziona un Audio</span>
+                </div>
+                <div class="content-box">
+                    <button class="magnify-btn" id="magnifyBtn" onclick="toggleModelFlip()" style="position:absolute; top:10px; right:10px; z-index:20;"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></button>
+                    <div class="model-area" id="modelArea">
+                        <div class="trees-container" id="treesContainer"></div>
+                        <div class="chicken-container"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="button-container">
+                <div class="hidden-text" style="margin-bottom:20px;" id="hiddenText"></div>
+                <button class="toggle-btn" onclick="toggleText()">Mostra Predizione</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="helpModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="toggleModal()">&times;</span>
+            <h2>Come vengono addestrati gli Alberi Decisionali</h2>
+            <p>Il modello che vedi è una "Foresta Casuale", un insieme di molti Alberi Decisionali. Ogni albero viene addestrato su una parte casuale dei dati audio e "vota" per una classificazione finale. Questo approccio, noto come "wisdom of the crowd", è più robusto e accurato di un singolo albero.</p>
+        </div>
+    </div>
+
+    <script>
+        let trees = [];
+        let illuminationIntervals = [];
+        let currentForestType = 'malati-sani';
+        let selectedAudioType = null;
+        let currentAudio = null;
+        let coloringInterval = null;
+        let forestCache = { 'malati-sani': null, 'uccellini': null };
+
+        function generateTreeStructure() {
+            const structures = [
+                { nodes: [{x:50,y:15,id:0},{x:25,y:45,id:1},{x:75,y:45,id:2},{x:15,y:75,id:3},{x:35,y:75,id:4},{x:65,y:75,id:5},{x:85,y:75,id:6}], connections: [[0,1],[0,2],[1,3],[1,4],[2,5],[2,6]]},
+                { nodes: [{x:50,y:20,id:0},{x:30,y:50,id:1},{x:70,y:50,id:2},{x:20,y:80,id:3},{x:40,y:80,id:4}], connections: [[0,1],[0,2],[1,3],[1,4]]},
+                { nodes: [{x:50,y:15,id:0},{x:30,y:40,id:1},{x:70,y:40,id:2},{x:20,y:65,id:3},{x:10,y:85,id:4}], connections: [[0,1],[0,2],[1,3],[3,4]]}
+            ];
+            return structures[Math.floor(Math.random() * structures.length)];
+        }
+
+        function createTrees(forestType = 'malati-sani') {
+            const container = document.getElementById('treesContainer');
+            container.innerHTML = '';
+            if (forestCache[forestType]) {
+                trees = forestCache[forestType];
+            } else {
+                trees = [];
+                for (let i = 0; i < 10; i++) {
+                    trees[i] = generateTreeStructure();
+                }
+                forestCache[forestType] = JSON.parse(JSON.stringify(trees));
+            }
+            const isBirdsTheme = forestType === 'uccellini';
+            for (let i = 0; i < 10; i++) {
+                const treeDiv = document.createElement('div');
+                const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                svg.classList.add('tree-svg');
+                svg.setAttribute('viewBox', '0 0 100 100');
+                const treeStructure = trees[i];
+                treeStructure.connections.forEach((conn, idx) => {
+                    const fromNode = treeStructure.nodes.find(n => n.id === conn[0]);
+                    const toNode = treeStructure.nodes.find(n => n.id === conn[1]);
+                    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                    line.classList.add('tree-branch', isBirdsTheme ? 'birds-theme' : '');
+                    line.setAttribute('x1', fromNode.x); line.setAttribute('y1', fromNode.y);
+                    line.setAttribute('x2', toNode.x); line.setAttribute('y2', toNode.y);
+                    line.dataset.treeId = i; line.dataset.connectionId = idx;
+                    svg.appendChild(line);
+                });
+                treeStructure.nodes.forEach(node => {
+                    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    circle.classList.add('tree-node', isBirdsTheme ? 'birds-theme' : '');
+                    circle.setAttribute('cx', node.x); circle.setAttribute('cy', node.y);
+                    circle.dataset.treeId = i; circle.dataset.nodeId = node.id;
+                    svg.appendChild(circle);
+                });
+                container.appendChild(svg);
+            }
+        }
+
+        function illuminateTree(treeIndex) {
+            const treeStructure = trees[treeIndex];
+            if (!treeStructure) return;
+
+            let pathNodes = new Set();
+            let pathConnections = new Set();
+            let currentNodeId = treeStructure.nodes[0].id;
+            pathNodes.add(currentNodeId);
+
+            for (let i = 0; i < 3; i++) {
+                const possibleConnections = treeStructure.connections.map((c, j) => ({c, j})).filter(item => item.c.includes(currentNodeId));
+                if (possibleConnections.length === 0) break;
+                const { c: connection, j: connIndex } = possibleConnections[Math.floor(Math.random() * possibleConnections.length)];
+                const nextNodeId = connection[0] === currentNodeId ? connection[1] : connection[0];
+                if (pathNodes.has(nextNodeId)) break;
+                
+                pathNodes.add(nextNodeId);
+                pathConnections.add(connIndex);
+                currentNodeId = nextNodeId;
+            }
+
+            pathNodes.forEach((nodeId, i) => {
+                const nodeEl = document.querySelector(`.tree-node[data-tree-id='${treeIndex}'][data-node-id='${nodeId}']`);
+                if (nodeEl) setTimeout(() => nodeEl.classList.add('highlighted'), i * 150);
+            });
+            pathConnections.forEach((connId, i) => {
+                const connEl = document.querySelector(`.tree-branch[data-tree-id='${treeIndex}'][data-connection-id='${connId}']`);
+                if (connEl) setTimeout(() => connEl.classList.add('highlighted'), i * 150 + 75);
+            });
+            
+            setTimeout(() => {
+                document.querySelectorAll(`[data-tree-id='${treeIndex}'].highlighted`).forEach(el => el.classList.remove('highlighted'));
+            }, 2000);
+        }
+
+        function startRandomIlluminations(duration) {
+            illuminationIntervals.forEach(clearInterval);
+            illuminationIntervals = [];
+            for (let i = 0; i < 10; i++) {
+                const interval = setInterval(() => illuminateTree(i), Math.random() * 2000 + 500);
+                illuminationIntervals.push(interval);
+            }
+            setTimeout(() => illuminationIntervals.forEach(clearInterval), duration * 1000);
+        }
+
+        function startSpectrogramColoring(duration) {
+            const mask = document.querySelector('.spectrogram-mask');
+            if (!mask) return;
+            mask.style.background = 'linear-gradient(to right, transparent 0%, rgba(33, 38, 45, 0.95) 0%)';
+            if (coloringInterval) clearInterval(coloringInterval);
+            let progress = 0;
+            coloringInterval = setInterval(() => {
+                progress++;
+                mask.style.background = `linear-gradient(to right, transparent ${progress}%, rgba(33, 38, 45, 0.95) ${progress}%)`;
+                if (progress >= 100) clearInterval(coloringInterval);
+            }, duration * 10);
+        }
+
+        function playSelectedAudio() {
+            if (!selectedAudioType) return false;
+            currentAudio = new Audio(`${selectedAudioType}.wav`);
+            currentAudio.play().catch(e => console.error("Error playing audio:", e));
+            currentAudio.addEventListener("loadeddata", () => {
+                const scannerLine = document.getElementById('scannerLine');
+                scannerLine.classList.add('active');
+                scannerLine.style.animation = `scanner ${currentAudio.duration + 0.5}s linear`;
+                startRandomIlluminations(currentAudio.duration);
+                startSpectrogramColoring(currentAudio.duration);
+                setTimeout(() => resetAnalysis(), currentAudio.duration * 1000 + 100);
+            });
+            return true;
+        }
+        
+        function resetAnalysis(fullReset = true) {
+             if (currentAudio) {
+                currentAudio.pause();
+                currentAudio = null;
+            }
+            illuminationIntervals.forEach(clearInterval);
+            clearInterval(coloringInterval);
+            document.getElementById('scannerLine')?.classList.remove('active');
+            const mask = document.querySelector('.spectrogram-mask');
+            if(mask) mask.style.background = 'linear-gradient(to right, transparent 0%, rgba(33, 38, 45, 0.95) 0%)';
+            if(fullReset) document.getElementById('startBtn').textContent = 'Avvia Audio';
+        }
+
+        function startAnalysis() {
+            const btn = document.getElementById('startBtn');
+            if (currentAudio) {
+                resetAnalysis();
+                return;
+            }
+            if (!selectedAudioType) {
+                alert('Seleziona prima un audio dalla sidebar!');
+                return;
+            }
+            btn.textContent = 'Elaborazione...';
+            if (!playSelectedAudio()) btn.textContent = 'Avvia Audio';
+        }
+
+        function displaySelectedAudio(audioType, audioName) {
+            document.getElementById('audioDisplayArea').innerHTML = `
+                <div class="spectrogram-container">
+                    <img src="${audioType}.png" alt="${audioName}" class="audio-image">
+                    <div class="spectrogram-mask"></div>
+                    <div class="scanner-line" id="scannerLine"></div>
+                </div>
+                <div class="audio-info">🎵 ${audioName}</div>`;
+        }
+
+        function toggleText() {
+            const textElement = document.getElementById('hiddenText');
+            if (!selectedAudioType) {
+                alert('Seleziona un audio prima di visualizzare la predizione.');
+                return;
+            }
+            const isMalato = selectedAudioType.includes('Malati/');
+            const isUccellino = selectedAudioType.includes('Uccellini/');
+            
+            if (isUccellino) {
+                textElement.textContent = 'Anomalia Rilevata (Sano)';
+                textElement.style.color = '#d29922'; // Yellow for anomaly
+            } else {
+                textElement.textContent = isMalato ? 'Predizione: Malato' : 'Predizione: Sano';
+                textElement.style.color = isMalato ? '#f85149' : '#3fb950';
+            }
+
+            textElement.classList.toggle('show');
+            document.querySelector('.toggle-btn').textContent = textElement.classList.contains('show') ? 'Nascondi Predizione' : 'Mostra Predizione';
+        }
+
+        function toggleModal() {
+            const modal = document.getElementById('helpModal');
+            modal.style.display = modal.style.display === 'block' ? 'none' : 'block';
+        }
+function toggleModelFlip() {
+    document.getElementById('modelArea').classList.toggle('flipped');
+    const chickenContainer = document.querySelector('.chicken-container');
+    
+    // This version contains the COMPLETE formulas from the report.
+    const reportSummaryHtml = `
+        <div class="report-container">
+            <h3 class="report-title">Analisi Dettagliata del Modello</h3>
+            <div class="legend-section">
+                <h4>Legenda Frequenze</h4>
+                <div class="legend-item"><span class="color-box low-freq"></span><strong>Molto Basse (164hz):</strong> Rumori corporei.</div>
+                <div class="legend-item"><span class="color-box mid-low-freq"></span><strong>Medio-Basse (295-368hz):</strong> Segnali di interesse diagnostico.</div>
+                <div class="legend-item"><span class="color-box mid-freq"></span><strong>Medie (530hz):</strong> Da analizzare con cautela.</div>
+                <div class="legend-item"><span class="color-box high-freq"></span><strong>Alte (1178hz+):</strong> Probabile rumore di fondo.</div>
+            </div>
+            <div class="rules-section">
+                <h4>Formule di Classificazione</h4>
+                <details class="accordion">
+                    <summary>Visualizza Regole Complete per: Sano</summary>
+                    <pre class="code-block">
+(164hz < 0.0084 ∧ 1463hz ≥ 0.0001 ∧ 295hz < 0.0023) ∨
+((1178hz ≥ 0.0006) ∧ (1316hz ≥ 0.0002)) ∨
+((164hz < 0.0084) ∧ (1178hz < 0.0006) ∧ (1463hz ≥ 0.0001)) ∨
+((164hz < 0.0061) ∧ (1463hz ≥ 0.0001)) ∨
+((164hz < 0.0084) ∧ (295hz < 0.0023) ∧ (530hz ≥ 0.0002)) ∨
+((164hz < 0.0084) ∧ (1463hz ≥ 0.0001) ∧ (368hz ≥ 0.0045)) ∨
+((164hz < 0.0061) ∧ (1178hz ≥ 0.0006) ∧ (368hz ≥ 0.0045)) ∨
+((1316hz ≥ 0.0002) ∧ (295hz < 0.0082)) ∨
+((164hz < 0.0106) ∧ (1316hz ≥ 0.0002) ∧ (1463hz ≥ 0.0001))
+                    </pre>
+                </details>
+                <details class="accordion">
+                    <summary>Visualizza Regole Complete per: Polmonite</summary>
+                    <pre class="code-block">
+(1178hz < 0.0006 ∧ 1316hz < 0.0002 ∧ 1463hz < 0.0001 ∧ 295hz ≥ 0.0023) ∨
+(164hz ≥ 0.0061 ∧ 1316hz < 0.0002 ∧ 1463hz < 0.0001 ∧ 295hz ≥ 0.0023) ∨
+(1316hz < 0.0002 ∧ 1463hz < 0.0001 ∧ 295hz ≥ 0.0023 ∧ 368hz < 0.0045) ∨
+(164hz ≥ 0.0061 ∧ 1178hz ≥ 0.0006 ∧ 1316hz < 0.0002 ∧ 295hz ≥ 0.0023 ∧ 368hz < 0.0045) ∨
+(1178hz < 0.0006 ∧ 1316hz < 0.0002 ∧ 1463hz < 0.0001 ∧ 530hz < 0.0002) ∨
+(164hz ≥ 0.0061 ∧ 1316hz < 0.0002 ∧ 1463hz < 0.0001 ∧ 530hz < 0.0002) ∨
+(1316hz < 0.0002 ∧ 1463hz < 0.0001 ∧ 368hz < 0.0045 ∧ 530hz < 0.0002) ∨
+(1178hz < 0.0006 ∧ 1463hz < 0.0001 ∧ 295hz ≥ 0.0082) ∨
+(164hz ≥ 0.0084 ∧ 1316hz < 0.0002) ∨
+(164hz ≥ 0.0106 ∧ 1178hz < 0.0006 ∧ 295hz ≥ 0.0082)
+                    </pre>
+                </details>
+            </div>
+        </div>`;
+    
+    if (currentForestType === 'uccellini') {
+        chickenContainer.innerHTML = '🐓 <br> Analisi dettagliata non applicabile.';
+        chickenContainer.style.textAlign = 'center';
+    } else {
+        chickenContainer.innerHTML = reportSummaryHtml;
+        chickenContainer.style.textAlign = 'left';
+    }
+}
+        function switchForest(forestType) {
+            if (currentForestType === forestType) return;
+            currentForestType = forestType;
+            const container = document.getElementById('treesContainer');
+            container.style.opacity = '0';
+            setTimeout(() => {
+                createTrees(forestType);
+                container.style.opacity = '1';
+            }, 300);
+        }
+
+        function toggleCategory(categoryId) {
+            const submenu = document.getElementById(`submenu-${categoryId}`);
+            document.querySelectorAll('.nav-submenu.open').forEach(m => m !== submenu && m.classList.remove('open'));
+            document.querySelectorAll('.nav-category.active').forEach(c => c.querySelector('span:first-child').textContent.toLowerCase().includes(categoryId.split('-')[0]) || c.classList.remove('active'));
+            submenu.classList.toggle('open');
+            event.currentTarget.classList.toggle('active');
+            switchForest(categoryId);
+        }
+
+        function selectAudio(audioElement) {
+            document.querySelectorAll('.sub-item.selected').forEach(item => item.classList.remove('selected'));
+            resetAnalysis(false);
+            audioElement.classList.add('selected');
+            selectedAudioType = audioElement.dataset.audioType;
+            displaySelectedAudio(selectedAudioType, audioElement.textContent);
+            // Hide prediction text when new audio is selected
+            document.getElementById('hiddenText').classList.remove('show');
+            document.querySelector('.toggle-btn').textContent = 'Mostra Predizione';
+        }
+        
+        window.addEventListener('load', () => {
+            createTrees(currentForestType);
+            document.querySelectorAll('.sub-item').forEach(item => {
+                item.addEventListener('click', () => selectAudio(item));
+            });
+            document.querySelector('.nav-category').click(); // Open first category by default
+        });
+
+    </script>
+</body>
+</html>
