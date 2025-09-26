@@ -57,8 +57,8 @@
                 </div>
 
                 <div class="content-box">
-                        <!-- <button class="magnify-btn" id="magnifyBtn" onclick="toggleModelFlip()" style="margin-right: auto;"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search-icon lucide-search"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></button> -->
-                        <button class="magnify-btn" id="magnifyBtn" onclick="redirectToPage()" style="margin-right: auto;">
+                        <button class="magnify-btn" id="magnifyBtn" onclick="toggleModelFlip()" style="margin-right: auto;"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search-icon lucide-search"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></button>
+                        <!-- <button class="magnify-btn" id="magnifyBtn" onclick="redirectToPage()" style="margin-right: auto;">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search-icon lucide-search">
                                 <path d="m21 21-4.34-4.34"/>
                                 <circle cx="11" cy="11" r="8"/>
@@ -69,12 +69,39 @@
                             function redirectToPage() {
                                 window.location.href = "/Users/perry/WWW/NotteRicercatori2025/TODOORUBAREDAQUIFILP.html";
                             }
-                        </script>
+                        </script> -->
 
                     <!-- <span style="position: absolute; top: 10px; left: 15px; font-size: 14px; z-index: 5;">Area Modello</span> -->
                     <div class="model-area" id="modelArea">
                         <div class="trees-container" id="treesContainer"></div>
-                        <div class="chicken-container">🐔 LUMEN RESULT</div>
+                        <div class="chicken-container">
+                            <span class="no-selection" id="info_no_audio" style="transform: translateY(-20px);font-weight:normal">Seleziona un Audio</span>
+                            <div class="rule-content" id="healthy-rules" style="display: none;">
+                                <div class="visualization">
+                                    <span style="font-size: 0.9rem">Regole Identificative:</span><br>
+                                    • Se <span class="freq-very-low">164Hz</span> < 0.0084 E <span class="freq-high">1463Hz</span> ≥ 0.0001 E <span class="freq-low">295Hz</span> < 0.0023<br>
+                                    • O se <span class="freq-low">1178Hz</span> ≥ 0.0006 E <span class="freq-high">1316Hz</span> ≥ 0.0002<br>
+                                    • O se <span class="freq-very-low">164hz</span> < 0.0084 E <span class="freq-high">1178hz</span> < 0.0006 E <span class="freq-high">1463hz</span> ≥ 0.0001<br>
+                                    • O se <span class="freq-very-low">164hz</span> < 0.0084 E <span class="freq-low">295hz</span> < 0.0023 E <span class="freq-med">530hz</span> ≥ 0.0002<br>
+                                    • ...
+                                    <br><em style="font-size: 0.9rem">Classificazione: <span style="color:green">SANO</span></em>
+                                </div>
+                                <small>Rimanendo su una frequenza per 1 secondo mostra informazioni aggiuntive</small>
+                            </div>
+
+                            <div class="rule-content" id="pneumonia-rules" style="display: none;">
+                                <div class="visualization">
+                                    <span style="font-size: 0.9rem">Regole Identificative:</span><br>
+                                    • Se <span class="freq-high">1178Hz</span> < 0.0006 E <span class="freq-high">1316Hz</span> < 0.0002 E <span class="freq-high">1463Hz</span> < 0.0001 E <span class="freq-low">295Hz</span> ≥ 0.0023<br>
+                                    • O se <span class="freq-very-low">164Hz</span> ≥ 0.0061 E <span class="freq-high">1316Hz</span> < 0.0002 E <span class="freq-low">295Hz</span> ≥ 0.0023<br>
+                                    • O se <span class="freq-high">1316hz</span> < 0.0002 E <span class="freq-high">1463hz</span> < 0.0001 E <span class="freq-low">295hz</span> ≥ 0.0023 E <span class="freq-low">368hz</span> < 0.0045<br>
+                                    • O se <span class="freq-high">1178hz</span> < 0.0006 E <span class="freq-high">1316hz</span> < 0.0002 E <span class="freq-high">1463hz</span> < 0.0001 E <span class="freq-med">530hz</span> < 0.0002<br>
+                                    • ...
+                                    <br><em style="font-size: 0.9rem">Classificazione: <span style="color:red">POLMONITE</span></em>
+                                </div>
+                                <small>Rimanendo su una frequenza per 1 secondo mostra informazioni aggiuntive</small>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -138,6 +165,15 @@
         </div>
     </div>
 
+    <div id="infoModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2 id="infoTitle"></h2>
 
+            <div class="flow-diagram" id="infoContent" style="display: block;">
+
+            </div>
+        </div>
+    </div>
 </body>
 </html>

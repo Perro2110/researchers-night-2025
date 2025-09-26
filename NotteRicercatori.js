@@ -399,6 +399,8 @@ function displaySelectedAudio(audioType, audioName) {
     // Crea il percorso dell'immagine
     const imagePath = `${audioType}.png`;
 
+    document.getElementById('info_no_audio').style.display = 'none';
+
     // Crea il contenuto HTML per l'area di visualizzazione
     displayArea.innerHTML = `
                 <div class="spectrogram-container">
@@ -410,6 +412,15 @@ function displaySelectedAudio(audioType, audioName) {
                 <div class="audio-info">🎵 ${audioName}</div>
                 <div class="scanner-line" id="scannerLine"></div>
             `;
+
+    if (selectedAudioType.includes('Malati/')){
+        document.getElementById('pneumonia-rules').style.display = 'block';
+        document.getElementById('healthy-rules').style.display = 'none';
+    }
+    else{
+        document.getElementById('pneumonia-rules').style.display = 'none';
+        document.getElementById('healthy-rules').style.display = 'block';
+    }
 }
 
 function toggleText() {
@@ -445,11 +456,11 @@ function toggleModelFlip() {
 
     // Aggiorna il contenuto in base alla modalità corrente
     const chickenContainer = document.querySelector('.chicken-container');
-    if (currentForestType === 'uccellini') {
-        chickenContainer.textContent = '🐓 LUMEN RESULT';
-    } else {
-        chickenContainer.textContent = '🐔 LUMEN RESULT';
-    }
+    //if (currentForestType === 'uccellini') {
+    //    chickenContainer.textContent = '🐓 LUMEN RESULT';
+    //} else {
+    //    chickenContainer.textContent = '🐔 LUMEN RESULT';
+    //}
 }
 
 function switchForest(forestType) {
@@ -468,14 +479,14 @@ function switchForest(forestType) {
 
             // Aggiorna anche il contenuto del pollo/gallo se la vista è flippata
             const modelArea = document.getElementById('modelArea');
-            if (modelArea.classList.contains('flipped')) {
-                const chickenContainer = document.querySelector('.chicken-container');
-                if (forestType === 'uccellini') {
-                    chickenContainer.textContent = '🐓 LUMEN RESULT';
-                } else {
-                    chickenContainer.textContent = '🐔 LUMEN RESULT';
-                }
-            }
+            //if (modelArea.classList.contains('flipped')) {
+            //    const chickenContainer = document.querySelector('.chicken-container');
+            //    if (forestType === 'uccellini') {
+            //        chickenContainer.textContent = '🐓 LUMEN RESULT';
+            //    } else {
+            //        chickenContainer.textContent = '🐔 LUMEN RESULT';
+            //    }
+            //}
         }, 300);
     }
 }
@@ -544,15 +555,21 @@ window.onclick = function (event) {
     if (event.target === modal) {
         modal.style.display = 'none';
     }
+
+    const modal2 = document.getElementById('infoModal');
+    if (event.target === modal2) {
+        modal2.style.display = 'none';
+    }
 }
 
 // Chiudi modal con la X
 document.addEventListener('DOMContentLoaded', function () {
-    const closeBtn = document.querySelector('.close');
+    const closeBtn = document.querySelectorAll('.close');
     if (closeBtn) {
-        closeBtn.onclick = function () {
+        closeBtn.forEach(item => {item.onclick = function () {
             document.getElementById('helpModal').style.display = 'none';
-        }
+            document.getElementById('infoModal').style.display = 'none';
+        }});
     }
 });
 
@@ -575,4 +592,37 @@ window.addEventListener('load', function () {
             selectAudio(this);
         });
     });
+
+    t_hover = null;
+    document.querySelectorAll('span[class^="freq-"').forEach(item => {
+        item.addEventListener('mouseover', function() {
+            c = this.className;
+            t_hover = setTimeout(function(e) {
+                const modal = document.getElementById('infoModal');
+                modal.style.display = modal.style.display === 'block' ? 'none' : 'block';
+                
+                switch(c) {
+                    case 'freq-very-low':
+                        document.getElementById('infoTitle').innerHTML = 'Frequenze molto basse (164hz)';
+                        document.getElementById('infoContent').innerHTML = '<p><strong>Caratteristiche:</strong> Risentono di rumori meccanici corporei (battito cardiaco). Facilmente discriminabili ma potenzialmente poco informative per la diagnosi specifica.</p><p><strong>Rilevanza Clinica:</strong> Bassa - principalmente rumore di fondo biologico</p>';
+                        break;
+                    case 'freq-low':
+                        document.getElementById('infoTitle').innerHTML = 'Frequenze medio basse (295hz, 368hz)';
+                        document.getElementById('infoContent').innerHTML = '<p><strong>Caratteristiche:</strong> Zona di estremo interesse clinico! È qui che si sviluppa il classico fischio che distingue polmoni sani da malati.</p><p><strong>Rilevanza Clinica:</strong> MASSIMA - discriminanti estremamente informativi</p><div style="background: rgba(16, 185, 129, 0.1); padding: 15px; border-radius: 8px; margin-top: 15px;"><strong>Focus:</strong> Queste frequenze mostrano i pattern più significativi per la diagnosi</div>';
+                        break;
+                    case 'freq-med':
+                        document.getElementById('infoTitle').innerHTML = 'Frequenze medie (530hz)';
+                        document.getElementById('infoContent').innerHTML = '<p><strong>Caratteristiche:</strong> Zona di incertezza. È improbabile che polmoni malati generino frequenze di questa altezza.</p><p><strong>Rilevanza Clinica:</strong> Dubbia - risultati da prendere con cautela</p>';
+                        break;
+                    case 'freq-high':
+                        document.getElementById('infoTitle').innerHTML = 'Frequenze alte (1178hz, 1316hz, 1463hz)';
+                        document.getElementById('infoContent').innerHTML = '<p><strong>Caratteristiche:</strong> Troppo alte per essere clinicamente rilevanti. L\'importanza attribuita dal modello è probabilmente dovuta a casualità statistica.</p><p><strong>Rilevanza Clinica:</strong> Nulla - principalmente rumore di fondo</p><div style="background: rgba(239, 68, 68, 0.1); padding: 15px; border-radius: 8px; margin-top: 15px;"><strong>Attenzione:</strong> Proprio su queste frequenze si vede l’importanza dell’estrazione delle regole: la supervisione di un esperto può guidare l’analisi del computer. Senza supervisore il computer, lasciato solo, è troppo esposto ad errori che l’esperienza umana può arginare.</div>';
+                        break;
+                }
+            }, 500);
+        })
+        item.addEventListener('mouseleave', function() {
+            clearTimeout(t_hover)
+        })
+    })
 });
